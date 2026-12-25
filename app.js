@@ -12,7 +12,7 @@ const TAX_RATES = {
     FR: { name: 'Франция', rate: 0.30 }, SA: { name: 'Саудовская Аравия', rate: 0.00 }
 };
 
-const STORAGE_KEY = 'cs2_alive_messenger_v4';
+const STORAGE_KEY = 'cs2_alive_messenger_v5';
 const GEMINI_DEFAULT_KEY = 'AQ.Ab8RN6Iz24Jv1r-JskpkE8fpcCNMQuDk5yh1zDhk3beuenPwPg';
 const GEMINI_HOST = new Array('https://generativelanguage', '.googleapis.com').join('');
 let pendingAttachment = null;
@@ -37,53 +37,30 @@ const DEFAULT_STATE = {
     emdbPlayers: new Array(),
     chats: new Array(
         {
-            id: 'chat_group_crx',
-            isGroup: true,
-            name: '🔥 ConRiX Main Roster & Staff',
-            club: 'ConRiX Esports',
-            country: 'RU',
-            category: 'group',
-            roleLabel: 'Группа • 3 участника',
+            id: 'chat_group_crx', isGroup: true, name: '🔥 ConRiX Main Roster & Staff',
+            club: 'ConRiX Esports', country: 'RU', category: 'group', roleLabel: 'Группа • 3 участника',
             members: new Array('youka (AWP)', 'СЕО ConRiX', 'Менеджер штаба'),
-            description: 'Общий закрытый чат клуба ConRiX Esports.',
-            salary: 0, marketValue: 0,
+            description: 'Общий закрытый чат клуба ConRiX Esports.', salary: 0, marketValue: 0,
             traits: 'Рабочая атмосфера, обсуждение пракков, трансферов и расписания',
-            loyalty: 75, ego: 65, tilt: 15,
-            memories: new Array('Создан командный чат на сезон 2027.'),
-            unread: 0,
+            loyalty: 75, ego: 65, tilt: 15, memories: new Array('Создан командный чат на сезон 2027.'), unread: 0,
             messages: new Array(
                 { from: 'in', sender: 'Менеджер штаба', text: 'Всем ку! Буткемп в Москве оплачен до конца месяца.', time: '2026-12-25 19:00' },
                 { from: 'in', sender: 'youka (AWP)', text: 'Инет летает, пинг 3. Ждем инфу от тренера по новым игрокам в ростер.', time: '2026-12-25 20:30' }
             )
         },
         {
-            id: 'chat_youka',
-            name: 'youka',
-            club: 'ConRiX Esports',
-            country: 'RU',
-            category: 'club',
-            roleLabel: 'AWP • ConRiX (OVR 82)',
-            description: '22 года • ЗП $10,000/мес • Цена: $145,000',
+            id: 'chat_youka', name: 'youka', club: 'ConRiX Esports', country: 'RU', category: 'club',
+            roleLabel: 'AWP • ConRiX (OVR 82)', description: '22 года • ЗП $10,000/мес • Цена: $145,000',
             salary: 10000, marketValue: 145000,
             traits: 'Хладнокровный снайпер, тяжело переживает лузстрики, ценит доверие тренера',
-            loyalty: 74, ego: 62, tilt: 22,
-            memories: new Array('Подписан в основу ConRiX за $10,000/мес.'),
-            unread: 0,
+            loyalty: 74, ego: 62, tilt: 22, memories: new Array('Подписан в основу ConRiX за $10,000/мес.'), unread: 0,
             messages: new Array({ from: 'in', text: 'Тренер, демки с Mirage загрузил. Завтра во сколько разбор?', time: '2026-12-25 20:45' })
         },
         {
-            id: 'chat_ceo_crx',
-            name: 'СЕО ConRiX Esports',
-            club: 'ConRiX Esports',
-            country: 'RU',
-            category: 'club',
-            roleLabel: 'Владелец клуба',
-            description: 'Контролирует бюджет ($120,000) и одобряет трансферы.',
-            salary: 0, marketValue: 0,
-            traits: 'Прагматичный, требует окупаемости вложений',
-            loyalty: 80, ego: 70, tilt: 15,
-            memories: new Array('Выделил $120,000 на комплектацию состава.'),
-            unread: 0,
+            id: 'chat_ceo_crx', name: 'СЕО ConRiX Esports', club: 'ConRiX Esports', country: 'RU', category: 'club',
+            roleLabel: 'Владелец клуба', description: 'Контролирует бюджет ($120,000) и одобряет трансферы.',
+            salary: 0, marketValue: 0, traits: 'Прагматичный, требует окупаемости вложений',
+            loyalty: 80, ego: 70, tilt: 15, memories: new Array('Выделил $120,000 на комплектацию состава.'), unread: 0,
             messages: new Array({ from: 'in', text: 'Илья, бюджет $120k на счетах. Нужны еще 4 игрока в основу.', time: '2026-12-25 19:30' })
         }
     )
@@ -95,10 +72,6 @@ function formatWorldTime(isoStr) { return isoStr.replace('T', ' ').slice(0, 16);
 function getMinutesDiff(fromIso, toIso) { return Math.max(0, Math.round((new Date(toIso) - new Date(fromIso)) / 60000)); }
 function getApiKey() { return (state.club.geminiApiKey || '').trim() || GEMINI_DEFAULT_KEY; }
 async function resolveGeminiModels(apiKey) {
-    const cached = sessionStorage.getItem('cs2_gemini_models');
-    if (cached) {
-        try { const arr = JSON.parse(cached); if (arr.length) return arr; } catch (_) { }
-    }
     const fallback = new Array('gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash');
     try {
         const res = await fetch(GEMINI_HOST + '/v1beta/models', { headers: { 'x-goog-api-key': apiKey } });
@@ -107,11 +80,11 @@ async function resolveGeminiModels(apiKey) {
         const valid = (data.models || new Array())
             .filter(m => (m.supportedGenerationMethods || new Array()).includes('generateContent'))
             .map(m => m.name.replace('models/', ''))
-            .filter(n => /gemini-.*(flash|pro)/i.test(n) && !/(image|audio|tts|veo|embedding|vision|live)/i.test(n));
-        const result = valid.length ? valid : fallback;
-        sessionStorage.setItem('cs2_gemini_models', JSON.stringify(result));
-        return result;
-    } catch (_) { return fallback; }
+            .filter(name => /gemini-.*(flash|pro)/i.test(name) && !/(image|audio|tts|veo|embedding|robotics|vision|live)/i.test(name));
+        return valid.length ? valid : fallback;
+    } catch (_) {
+        return fallback;
+    }
 }
 
 function buildMasterPrompt(contact, mode, elapsedMinutes = 0) {
@@ -141,11 +114,11 @@ function buildMasterPrompt(contact, mode, elapsedMinutes = 0) {
     );
 
     if (mode === 'group') {
-        base.push('РЕЖИМ ГРУППЫ: Участники: ' + (contact.members || new Array()).join(', ') + '. Сгенерируй 3-6 живых сообщений друг другу в этой группе. Верни JSON: ' + sGroup);
+        base.push('РЕЖИМ ГРУППЫ: Участники: ' + (contact.members || new Array()).join(', ') + '. Сгенерируй 3-6 живых сообщений друг другу в этой группе. Отвечай строго валидным JSON: ' + sGroup);
     } else if (mode === 'catchup') {
-        base.push('РЕЖИМ ОФФЛАЙН (' + elapsedMinutes + ' мин прошло): Сгенерируй 1-4 сообщения от разных людей за это время. Верни JSON: ' + sCatch);
+        base.push('РЕЖИМ ОФФЛАЙН (' + elapsedMinutes + ' мин прошло): Сгенерируй 1-4 сообщения от разных людей за это время. Отвечай строго валидным JSON: ' + sCatch);
     } else {
-        base.push('РЕЖИМ ЛИЧКИ: Ответь от лица собеседника (учитывая фото/файл, если он прикреплен). Верни JSON: ' + sChat);
+        base.push('РЕЖИМ ЛИЧКИ: Ответь от лица собеседника (учитывая фото/файл, если он прикреплен). Отвечай строго валидным JSON: ' + sChat);
     }
     return base.join('\n');
 }
@@ -153,7 +126,7 @@ function buildMasterPrompt(contact, mode, elapsedMinutes = 0) {
 async function callGeminiJSON(systemPrompt, userPrompt, mediaObj = null) {
     const apiKey = getApiKey();
     const statusEl = document.getElementById('hudGeminiStatus');
-    if (statusEl) { statusEl.textContent = 'FAST SYNC...'; statusEl.style.color = 'var(--accent-gold)'; }
+    if (statusEl) { statusEl.textContent = 'SYNCING...'; statusEl.style.color = 'var(--accent-gold)'; }
 
     const models = await resolveGeminiModels(apiKey);
     const userParts = new Array({ text: userPrompt });
@@ -163,31 +136,36 @@ async function callGeminiJSON(systemPrompt, userPrompt, mediaObj = null) {
 
     const payload = {
         systemInstruction: { parts: new Array({ text: systemPrompt }) },
-        generationConfig: { temperature: 0.9, responseMimeType: 'application/json' },
+        generationConfig: { temperature: 0.88 },
         contents: new Array({ role: 'user', parts: userParts })
     };
 
-    let lastErr = 'ERR';
+    let lastError = 'NO MODEL';
     for (const model of models) {
         try {
             const res = await fetch(GEMINI_HOST + '/v1beta/models/' + model + ':generateContent', {
-                method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
                 body: JSON.stringify(payload)
             });
-            if (!res.ok) { lastErr = 'HTTP ' + res.status; continue; }
+            if (!res.ok) {
+                const errData = await res.json().catch(() => ({}));
+                lastError = (errData.error && errData.error.message) || ('HTTP ' + res.status);
+                continue;
+            }
             const data = await res.json();
-            const rawText = (data.candidates && data.candidates.at(0) && data.candidates.at(0).content.parts.at(0).text) || '';
-            const match = rawText.match(/\{[\s\S]*\}/);
-            if (!match) continue;
-            const parsed = JSON.parse(match.at(0));
-            if (statusEl) { statusEl.textContent = model.replace('gemini-', ''); statusEl.style.color = 'var(--accent-lime)'; }
+            const rawText = data.candidates && data.candidates.at(0) && data.candidates.at(0).content.parts.at(0).text;
+            if (!rawText) continue;
+            const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+            if (!jsonMatch) continue;
+            const parsed = JSON.parse(jsonMatch.at(0));
+            if (statusEl) { statusEl.textContent = 'ONLINE (' + model + ')'; statusEl.style.color = 'var(--accent-lime)'; }
             return parsed;
-        } catch (e) { lastErr = e.message; }
+        } catch (err) { lastError = err.message; }
     }
-    if (statusEl) { statusEl.textContent = lastErr.slice(0, 15); statusEl.style.color = 'var(--accent-red)'; }
+    if (statusEl) { statusEl.textContent = 'ERR: ' + lastError.slice(0, 20), statusEl.style.color = 'var(--accent-red)'; }
     return null;
 }
-
 function handleMediaSelect(ev) {
     const file = ev.target.files && ev.target.files.item(0);
     if (!file) return;
@@ -240,6 +218,7 @@ function deleteMessage(msgIndex) {
     });
     saveState(); renderAll();
 }
+
 async function sendChatMessage() {
     const inp = document.getElementById('chatInputText');
     const text = inp.value.trim();
@@ -249,18 +228,13 @@ async function sendChatMessage() {
 
     const nowFormatted = formatWorldTime(state.worldTime);
     const attached = pendingAttachment;
-    pendingAttachment = null;
-    renderMediaPreview();
+    pendingAttachment = null; renderMediaPreview();
 
     chat.messages.push({ from: 'out', text, time: nowFormatted, media: attached });
     state.lastOnlineTime = state.worldTime;
-    inp.value = '';
-    renderAll();
+    inp.value = ''; renderAll();
 
-    if (chat.isGroup) {
-        await triggerGroupDialogue();
-        return;
-    }
+    if (chat.isGroup) { await triggerGroupDialogue(); return; }
 
     const typingEl = document.getElementById('aiTypingStatus');
     const sendBtn = document.getElementById('btnSendMsg');
@@ -290,8 +264,7 @@ async function sendChatMessage() {
             chat.messages.push({ from: 'system', text: '💰 Бюджет клуба: ' + (parsed.budgetDelta > 0 ? '+' : '') + '$' + Number(parsed.budgetDelta).toLocaleString() + ' (' + (parsed.budgetReason || 'Сделка') + ')' });
         }
     }
-    saveState();
-    renderAll();
+    saveState(); renderAll();
 }
 
 async function triggerGroupDialogue() {
@@ -321,9 +294,9 @@ async function triggerGroupDialogue() {
             chat.messages.push({ from: 'system', text: '💰 Бюджет: ' + (parsed.budgetDelta > 0 ? '+' : '') + '$' + Number(parsed.budgetDelta).toLocaleString() });
         }
     }
-    saveState();
-    renderAll();
+    saveState(); renderAll();
 }
+
 async function triggerWorldCatchUp(forceEvenIfZero = false) {
     const diffMins = getMinutesDiff(state.lastOnlineTime, state.worldTime);
     if (diffMins < 5 && !forceEvenIfZero) return;
@@ -348,26 +321,18 @@ async function triggerWorldCatchUp(forceEvenIfZero = false) {
             const tStr = ev.time || formatWorldTime(state.worldTime);
             target.messages.push({ from: 'in', text: ev.message, time: tStr });
             if (target.id !== state.activeChatId) target.unread = (target.unread || 0) + 1;
-            if (ev.memoryNote) {
-                target.memories = target.memories || new Array();
-                target.memories.push('[' + tStr + '] ' + ev.memoryNote);
-            }
+            if (ev.memoryNote) { target.memories = target.memories || new Array(); target.memories.push('[' + tStr + '] ' + ev.memoryNote); }
             if (Number(ev.budgetDelta) !== 0) state.club.budget += Number(ev.budgetDelta);
         });
     }
-    state.lastOnlineTime = state.worldTime;
-    saveState();
-    renderAll();
+    state.lastOnlineTime = state.worldTime; saveState(); renderAll();
 }
 
 function advanceWorldTime(mins) {
-    const dt = new Date(state.worldTime);
-    dt.setMinutes(dt.getMinutes() + mins);
+    const dt = new Date(state.worldTime); dt.setMinutes(dt.getMinutes() + mins);
     const p = n => String(n).padStart(2, '0');
     state.worldTime = dt.getFullYear() + '-' + p(dt.getMonth() + 1) + '-' + p(dt.getDate()) + 'T' + p(dt.getHours()) + ':' + p(dt.getMinutes());
-    saveState();
-    renderAll();
-    triggerWorldCatchUp(false);
+    saveState(); renderAll(); triggerWorldCatchUp(false);
 }
 
 function openCustomTimeModal() {
@@ -400,9 +365,7 @@ function openCreateGroupModal() {
                 loyalty: 70, ego: 65, tilt: 15, memories: new Array('Группа создана ' + formatWorldTime(state.worldTime)),
                 unread: 0, messages: new Array({ from: 'system', text: 'Группа создана. Нажмите «💬 Группа», чтобы участники начали общаться.' })
             };
-            state.chats.unshift(g);
-            selectChat(g.id);
-            closeModal();
+            state.chats.unshift(g); selectChat(g.id); closeModal();
         };
         box.append(h, inName, inMem, inDesc, b);
     });
@@ -423,11 +386,9 @@ function openDirectoryModal() {
                     ex = Object.assign({ id: 'chat_' + Date.now(), memories: new Array(), unread: 0, messages: new Array({ from: 'system', text: 'Чат с ' + c.name }) }, c);
                     state.chats.unshift(ex);
                 }
-                selectChat(ex.id);
-                closeModal();
+                selectChat(ex.id); closeModal();
             };
-            r.append(sp, btn);
-            list.appendChild(r);
+            r.append(sp, btn); list.appendChild(r);
         });
         const inN = document.createElement('input'); inN.placeholder = 'Или свой контакт: Имя / Ник';
         const inR = document.createElement('input'); inR.placeholder = 'Клуб и роль (напр. NAVI • B1ad3)'; inR.style.marginTop = '6px';
@@ -436,13 +397,12 @@ function openDirectoryModal() {
         b.onclick = () => {
             if (!inN.value.trim()) return;
             const nc = { id: 'chat_' + Date.now(), name: inN.value.trim(), club: 'CS2', country: 'EU', category: 'external', roleLabel: inR.value.trim() || 'CS2', description: inR.value.trim(), salary: 0, marketValue: 0, traits: inT.value.trim() || 'Профи CS2', loyalty: 50, ego: 65, tilt: 15, memories: new Array(), unread: 0, messages: new Array() };
-            state.chats.unshift(nc);
-            selectChat(nc.id);
-            closeModal();
+            state.chats.unshift(nc); selectChat(nc.id); closeModal();
         };
         box.append(h, list, inN, inR, inT, b);
     });
 }
+
 function openSettingsModal() {
     openModal(box => {
         const h = document.createElement('h3'); h.textContent = '⚙ Редактор сохранения, деталей клуба и API';
@@ -467,9 +427,7 @@ function openSettingsModal() {
             state.coach.wallet = Number(inWallet.value) || 0;
             state.coach.nick = inCoach.value.trim() || state.coach.nick;
             state.club.geminiApiKey = inKey.value.trim();
-            sessionStorage.removeItem('cs2_gemini_models');
-            saveState();
-            renderAll();
+            saveState(); renderAll();
             inJson.value = JSON.stringify(state, null, 2);
             alert('Детали обновлены!');
         };
@@ -480,11 +438,7 @@ function openSettingsModal() {
             try {
                 const parsed = JSON.parse(inJson.value.trim());
                 if (!parsed.club || !Array.isArray(parsed.chats)) throw new Error('Неверная структура');
-                state = parsed;
-                saveState();
-                closeModal();
-                renderAll();
-                alert('Сохранение применено!');
+                state = parsed; saveState(); closeModal(); renderAll(); alert('Сохранение применено!');
             } catch (e) { alert('Ошибка в JSON: ' + e.message); }
         };
         const btnCp = document.createElement('button'); btnCp.className = 'btn btn-cyan'; btnCp.textContent = '📋 Копировать';
@@ -529,18 +483,13 @@ function openContactDetailsEditor(chatId) {
 
         const btnSave = document.createElement('button'); btnSave.className = 'btn btn-primary'; btnSave.style.marginTop = '10px'; btnSave.textContent = 'Сохранить детали';
         btnSave.onclick = () => {
-            c.roleLabel = inRole.value.trim() || c.roleLabel;
-            c.description = inDesc.value.trim();
-            c.traits = inTraits.value.trim();
+            c.roleLabel = inRole.value.trim() || c.roleLabel; c.description = inDesc.value.trim(); c.traits = inTraits.value.trim();
             c.loyalty = Math.max(0, Math.min(100, Number(inLoy.value) || 0));
             c.ego = Math.max(0, Math.min(100, Number(inEgo.value) || 0));
             c.tilt = Math.max(0, Math.min(100, Number(inTilt.value) || 0));
-            c.marketValue = Number(inVal.value) || 0;
-            c.salary = Number(inSal.value) || 0;
+            c.marketValue = Number(inVal.value) || 0; c.salary = Number(inSal.value) || 0;
             c.memories = inMem.value.split('\n').map(x => x.trim()).filter(Boolean);
-            saveState();
-            closeModal();
-            renderAll();
+            saveState(); closeModal(); renderAll();
         };
         box.append(h, inRole, inDesc, inTraits, metrics, finGrid, inMem, btnSave);
     });
